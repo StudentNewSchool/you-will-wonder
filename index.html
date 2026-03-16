@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You Will Wonder — Interactive Travel Planner</title>
+  <link rel="stylesheet" href="index.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════ HUD OVERLAY ═══════════════════════════════════ -->
+  <div id="hud">
+    <!-- Breakpoint Indicator -->
+    <div id="breakpoint-badge">
+      <span id="bp-icon">📱</span>
+      <span id="bp-label">Mobile</span>
+      <span id="bp-size">320px</span>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div id="scroll-badge">
+      <span class="hud-icon">↕</span>
+      <span id="scroll-pct">0%</span>
+    </div>
+
+    <!-- Volume Indicator -->
+    <div id="volume-badge">
+      <span id="vol-icon">🔇</span>
+      <span id="vol-label">Muted</span>
+    </div>
+
+    <!-- Section Indicator -->
+    <div id="section-badge">
+      <span class="hud-icon">§</span>
+      <span id="section-name">Hero</span>
+    </div>
+
+    <!-- Cursor Coordinates -->
+    <div id="cursor-badge">
+      <span class="hud-icon">⊕</span>
+      <span id="cursor-pos">0, 0</span>
+    </div>
+
+    <!-- Resize Flash -->
+    <div id="resize-flash" class="hidden">RESIZE</div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SCROLL PROGRESS BAR ═══════════════════════════════════ -->
+  <div id="scroll-progress-bar"></div>
+
+  <!-- ═══════════════════════════════════ SECTION DOT NAV ═══════════════════════════════════ -->
+  <nav id="dot-nav">
+    <a href="#hero" class="dot-link active" data-label="Hero"></a>
+    <a href="#destinations" class="dot-link" data-label="Destinations"></a>
+    <a href="#planner" class="dot-link" data-label="Planner"></a>
+    <a href="#gallery" class="dot-link" data-label="Gallery"></a>
+    <a href="#video-section" class="dot-link" data-label="Film"></a>
+    <a href="#contact" class="dot-link" data-label="Contact"></a>
+  </nav>
+
+  <!-- ═══════════════════════════════════ NAV BAR ═══════════════════════════════════ -->
+  <header id="main-nav">
+    <div class="nav-logo">YOU WILL WONDER</div>
+    <nav class="nav-links">
+      <a href="#destinations">Destinations</a>
+      <a href="#planner">Planner</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#video-section">Film</a>
+    </nav>
+    <button id="vol-btn" title="Toggle sound (M)"><span id="vol-nav-icon">🔇</span><span id="vol-nav-label">Muted</span></button>
+  </header>
+
+  <!-- ═══════════════════════════════════ HERO SECTION ═══════════════════════════════════ -->
+  <section id="hero" data-section="Hero">
+    <div class="parallax-bg" id="hero-bg"
+      style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80');">
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content parallax-content" id="hero-text">
+      <p class="hero-eyebrow">Your Journey Begins Here</p>
+      <h1 class="hero-title">Discover<br /><em>the World</em></h1>
+      <p class="hero-sub">Craft bespoke itineraries for the traveller who seeks more than a destination — a transformation.</p>
+      <a href="#planner" class="btn-primary">Plan My Journey</a>
+    </div>
+    <div class="scroll-cue">
+      <span>Scroll</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ DESTINATIONS ═══════════════════════════════════ -->
+  <section id="destinations" data-section="Destinations">
+    <div class="section-header">
+      <p class="eyebrow">Where to next</p>
+      <h2>Featured<br /><em>Destinations</em></h2>
+    </div>
+    <div class="dest-grid">
+      <div class="dest-card" data-dest="Santorini, Greece"
+        style="--img:url('https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800&q=80')">
+        <div class="dest-bg"></div>
+        <div class="dest-info">
+          <h3>Santorini</h3>
+          <p>Greece · Aegean Sea</p>
+          <span class="dest-tag">Island Paradise</span>
+        </div>
+        <button class="dest-add-btn" data-dest="Santorini, Greece">+ Add to Plan</button>
+      </div>
+      <div class="dest-card" data-dest="Kyoto, Japan"
+        style="--img:url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800&q=80')">
+        <div class="dest-bg"></div>
+        <div class="dest-info">
+          <h3>Kyoto</h3>
+          <p>Japan · Kansai</p>
+          <span class="dest-tag">Ancient Culture</span>
+        </div>
+        <button class="dest-add-btn" data-dest="Kyoto, Japan">+ Add to Plan</button>
+      </div>
+      <div class="dest-card" data-dest="Patagonia, Argentina"
+        style="--img:url('https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=800&q=80')">
+        <div class="dest-bg"></div>
+        <div class="dest-info">
+          <h3>Patagonia</h3>
+          <p>Argentina · South America</p>
+          <span class="dest-tag">Adventure</span>
+        </div>
+        <button class="dest-add-btn" data-dest="Patagonia, Argentina">+ Add to Plan</button>
+      </div>
+      <div class="dest-card" data-dest="Amalfi Coast, Italy"
+        style="--img:url('https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?w=800&q=80')">
+        <div class="dest-bg"></div>
+        <div class="dest-info">
+          <h3>Amalfi Coast</h3>
+          <p>Italy · Mediterranean</p>
+          <span class="dest-tag">Luxury</span>
+        </div>
+        <button class="dest-add-btn" data-dest="Amalfi Coast, Italy">+ Add to Plan</button>
+      </div>
+      <div class="dest-card" data-dest="Machu Picchu, Peru"
+        style="--img:url('https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=800&q=80')">
+        <div class="dest-bg"></div>
+        <div class="dest-info">
+          <h3>Machu Picchu</h3>
+          <p>Peru · Andes</p>
+          <span class="dest-tag">Heritage</span>
+        </div>
+        <button class="dest-add-btn" data-dest="Machu Picchu, Peru">+ Add to Plan</button>
+      </div>
+      <div class="dest-card" data-dest="Bali, Indonesia"
+        style="--img:url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&q=80')">
+        <div class="dest-bg"></div>
+        <div class="dest-info">
+          <h3>Bali</h3>
+          <p>Indonesia · Southeast Asia</p>
+          <span class="dest-tag">Spiritual</span>
+        </div>
+        <button class="dest-add-btn" data-dest="Bali, Indonesia">+ Add to Plan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ PLANNER ═══════════════════════════════════ -->
+  <section id="planner" data-section="Planner">
+    <div class="planner-inner">
+      <div class="section-header light">
+        <p class="eyebrow">Build your itinerary</p>
+        <h2>Trip<br /><em>Planner</em></h2>
+      </div>
+
+      <div class="planner-form">
+        <div class="form-group">
+          <label>Traveller Name</label>
+          <input type="text" id="traveller-name" placeholder="Your name" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Departure Date</label>
+          <input type="date" id="dep-date" />
+        </div>
+        <div class="form-group">
+          <label>Return Date</label>
+          <input type="date" id="ret-date" />
+        </div>
+        <div class="form-group">
+          <label>Travel Style</label>
+          <select id="travel-style">
+            <option value="">— Choose —</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Cultural">Cultural</option>
+            <option value="Luxury">Luxury</option>
+            <option value="Budget">Budget</option>
+            <option value="Romantic">Romantic</option>
+            <option value="Family">Family</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label>Notes</label>
+          <textarea id="trip-notes" placeholder="Special requests, must-see places..."></textarea>
+        </div>
+        <button id="add-dest-btn" class="btn-secondary">＋ Add Destination</button>
+        <button id="generate-btn" class="btn-primary">✦ Generate Itinerary</button>
+      </div>
+
+      <div id="planner-destinations">
+        <h3 class="plan-subtitle">Your Destinations</h3>
+        <ul id="dest-list">
+          <li class="empty-state">No destinations added yet.<br />Browse above or use the button.</li>
+        </ul>
+      </div>
+
+      <div id="itinerary-output" class="hidden">
+        <h3 class="plan-subtitle">✦ Your Itinerary</h3>
+        <div id="itinerary-content"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ GALLERY ═══════════════════════════════════ -->
+  <section id="gallery" data-section="Gallery">
+    <div class="section-header">
+      <p class="eyebrow">Visual journal</p>
+      <h2>The<br /><em>Gallery</em></h2>
+    </div>
+    <div class="gallery-grid">
+      <div class="g-item tall" style="--img:url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=800&q=80')"><div class="g-overlay"><span>Paris at Dusk</span></div></div>
+      <div class="g-item" style="--img:url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&q=80')"><div class="g-overlay"><span>Swiss Alps</span></div></div>
+      <div class="g-item" style="--img:url('https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&q=80')"><div class="g-overlay"><span>Rome at Night</span></div></div>
+      <div class="g-item wide" style="--img:url('https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1200&q=80')"><div class="g-overlay"><span>Dubai Skyline</span></div></div>
+      <div class="g-item" style="--img:url('https://images.unsplash.com/photo-1505761671935-60b3a7427bad?w=800&q=80')"><div class="g-overlay"><span>London Fog</span></div></div>
+      <div class="g-item tall" style="--img:url('https://images.unsplash.com/photo-1527631746610-bca00a040d60?w=800&q=80')"><div class="g-overlay"><span>Cinque Terre</span></div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ VIDEO SECTION ═══════════════════════════════════ -->
+  <section id="video-section" data-section="Film">
+    <div class="video-parallax-wrap">
+
+      <!-- Video Element — loop removed so "ended" fires -->
+      <video id="hero-video" autoplay muted playsinline
+        poster="https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1920&q=80">
+        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+      </video>
+
+      <div class="video-overlay-grad"></div>
+
+      <!-- ── Ended Overlay ── -->
+      <div id="video-ended-overlay" class="hidden">
+        <div class="ended-box">
+          <div class="ended-icon">⏹</div>
+          <p class="ended-title">Video Ended</p>
+          <p class="ended-sub">The journey pauses here</p>
+          <button id="replay-btn">↺ Replay</button>
+        </div>
+      </div>
+
+      <!-- ── Caption ── -->
+      <div class="video-caption">
+        <p class="eyebrow" style="color:#c8b89a">The World Awaits</p>
+        <h2 style="color:#fff">Every Frame<br /><em>a Memory</em></h2>
+      </div>
+
+      <!-- ── Full Custom Player Controls ── -->
+      <div id="video-player-bar">
+
+        <!-- Status row -->
+        <div class="vp-status-row">
+          <span id="vp-status-badge" class="vp-badge playing">▶ Playing</span>
+          <span id="vp-time-display" class="vp-time">0:00 / 0:00</span>
+          <span id="vp-vol-badge" class="vp-badge">🔇 Muted</span>
+          <span id="vp-speed-badge" class="vp-badge">1× Speed</span>
+          <span id="vp-quality-badge" class="vp-badge">HD</span>
+        </div>
+
+        <!-- Seek bar -->
+        <div class="vp-seek-wrap">
+          <div id="vp-seek-track">
+            <div id="vp-seek-buffered"></div>
+            <div id="vp-seek-fill"></div>
+            <input type="range" id="vp-seek" min="0" max="100" value="0" step="0.1" />
+          </div>
+        </div>
+
+        <!-- Controls row -->
+        <div class="vp-controls-row">
+
+          <!-- Left: play + skip + volume -->
+          <div class="vp-left">
+            <button id="vp-play-btn" class="vp-btn" title="Play / Pause (Space)">⏸</button>
+            <button id="vp-skip-back" class="vp-btn vp-small" title="−10s">⟨10</button>
+            <button id="vp-skip-fwd"  class="vp-btn vp-small" title="+10s">10⟩</button>
+
+            <!-- Volume cluster -->
+            <div class="vp-vol-cluster">
+              <button id="vp-mute-btn" class="vp-btn" title="Mute / Unmute (M)">🔇</button>
+              <div class="vp-vol-slider-wrap">
+                <input type="range" id="vp-vol-slider" min="0" max="100" value="0" step="1" title="Volume" />
+                <div id="vp-vol-fill"></div>
+              </div>
+              <span id="vp-vol-pct" class="vp-label">0%</span>
+            </div>
+          </div>
+
+          <!-- Right: speed + quality + fullscreen -->
+          <div class="vp-right">
+            <div class="vp-select-wrap">
+              <label class="vp-label">Speed</label>
+              <select id="vp-speed-select">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+            <div class="vp-select-wrap">
+              <label class="vp-label">Quality</label>
+              <select id="vp-quality-select">
+                <option value="360">360p</option>
+                <option value="480">480p</option>
+                <option value="720" selected>720p HD</option>
+                <option value="1080">1080p FHD</option>
+              </select>
+            </div>
+            <button id="vp-fullscreen-btn" class="vp-btn" title="Fullscreen (F)">⛶</button>
+          </div>
+
+        </div>
+      </div><!-- end #video-player-bar -->
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ PARALLAX QUOTE ═══════════════════════════════════ -->
+  <section id="quote-section" data-section="Quote">
+    <div class="parallax-bg quote-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1920&q=80')">
+    </div>
+    <div class="quote-overlay"></div>
+    <blockquote class="big-quote parallax-content" id="quote-text">
+      <p>"The world is a book, and those who do not travel read only one page."</p>
+      <cite>— Saint Augustine</cite>
+    </blockquote>
+  </section>
+
+  <!-- ═══════════════════════════════════ CONTACT ═══════════════════════════════════ -->
+  <section id="contact" data-section="Contact">
+    <div class="contact-inner">
+      <div class="section-header light">
+        <p class="eyebrow">Start the conversation</p>
+        <h2>Get in<br /><em>Touch</em></h2>
+      </div>
+      <div class="contact-form">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="your@email.com" />
+        </div>
+        <div class="form-group full-width">
+          <label>Message</label>
+          <textarea placeholder="Tell us about your dream trip..."></textarea>
+        </div>
+        <button class="btn-primary" id="contact-submit">Send Message ↗</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ FOOTER ═══════════════════════════════════ -->
+  <footer id="main-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">YOU WILL WONDER</div>
+      <p class="footer-tagline">You Will Wonder — Crafting extraordinary journeys since 2024</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Sitemap</a>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-credit">
+        <span class="credit-label">Design &amp; Development by</span>
+        <span class="credit-name">Reggie Nino Pelesores</span>
+      </div>
+      <p class="footer-copy">&copy; 2024 You Will Wonder. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════ TOAST NOTIFICATION ═══════════════════════════════════ -->
+  <div id="toast"></div>
+
+  <!-- ═══════════════════════════════════ ADD DEST MODAL ═══════════════════════════════════ -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal">
+      <button id="modal-close">✕</button>
+      <h3>Add Destination</h3>
+      <input type="text" id="modal-dest-input" placeholder="e.g. Tokyo, Japan" autocomplete="off" />
+      <button id="modal-confirm" class="btn-primary">Add ✦</button>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
