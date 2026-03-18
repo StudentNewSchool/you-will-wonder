@@ -679,9 +679,96 @@ document.addEventListener('touchend', e => {
 }, { passive: true });
 
 /* ═══════════════════════════════════════════════════════════════
+   PRELOADER
+═══════════════════════════════════════════════════════════════ */
+const preloader  = $('preloader');
+const plBarFill  = $('pl-bar-fill');
+const plPct      = $('pl-pct');
+const plStep     = $('pl-step');
+
+const loadSteps = [
+  'Charting the map…',
+  'Scouting destinations…',
+  'Packing your bags…',
+  'Booking the suite…',
+  'Clearing customs…',
+  'Boarding the plane…',
+  'Welcome aboard ✨',
+];
+
+function runPreloader() {
+  document.body.classList.add('loading');
+
+  let progress  = 0;
+  let stepIndex = 0;
+
+  // Simulate asset loading + fake progress
+  const totalTime = 3200; // ms
+  const interval  = 40;   // tick every 40ms
+  const ticks     = totalTime / interval;
+  let   tick      = 0;
+
+  const timer = setInterval(() => {
+    tick++;
+
+    // Ease-in-out progress curve
+    const t   = tick / ticks;
+    const ease = t < 0.5
+      ? 4 * t * t * t
+      : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    progress = Math.min(100, Math.round(ease * 100));
+
+    if (plBarFill) plBarFill.style.width = progress + '%';
+    if (plPct)     plPct.textContent     = progress + '%';
+
+    // Cycle step text
+    const stepAt = Math.floor((progress / 100) * (loadSteps.length - 1));
+    if (stepAt !== stepIndex && plStep) {
+      stepIndex = stepAt;
+      plStep.style.opacity = '0';
+      setTimeout(() => {
+        if (plStep) {
+          plStep.textContent = loadSteps[stepIndex];
+          plStep.style.opacity = '1';
+        }
+      }, 180);
+    }
+
+    if (tick >= ticks) {
+      clearInterval(timer);
+      // Small pause at 100% then dismiss
+      setTimeout(dismissPreloader, 500);
+    }
+  }, interval);
+
+  // Also listen to real window load and dismiss early if browser is done
+  window.addEventListener('load', () => {
+    // Only fast-dismiss if it's been at least 2s (let animation breathe)
+    setTimeout(() => {
+      if (!preloader.classList.contains('pl-hide')) {
+        clearInterval(timer);
+        if (plBarFill) plBarFill.style.width = '100%';
+        if (plPct)     plPct.textContent     = '100%';
+        if (plStep)    plStep.textContent    = loadSteps[loadSteps.length - 1];
+        setTimeout(dismissPreloader, 400);
+      }
+    }, 2000);
+  });
+}
+
+function dismissPreloader() {
+  if (!preloader) return;
+  preloader.classList.add('pl-hide');
+  document.body.classList.remove('loading');
+  // Trigger init after loader gone
+  setTimeout(initApp, 300);
+}
+
+/* ═══════════════════════════════════════════════════════════════
    INIT
 ═══════════════════════════════════════════════════════════════ */
-function init() {
+function initApp() {
   updateBreakpoint();
   updateScrollIndicators();
   renderDestinations();
@@ -701,8 +788,8 @@ function init() {
     item.style.transitionDelay = `${i * 0.06}s`;
   });
 
-  // Welcome toast after 1s
-  setTimeout(() => showToast('✦ Welcome to You Will Wonder'), 900);
+  // Welcome toast
+  setTimeout(() => showToast('✦ Welcome to You Will Wonder'), 500);
 }
 
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', runPreloader);

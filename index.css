@@ -1380,3 +1380,248 @@ h2 em {
 .parallax-content {
   will-change: transform;
 }
+
+/* ══════════════════════════════════════════════════
+   PRELOADER
+══════════════════════════════════════════════════ */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.9s cubic-bezier(0.77,0,0.18,1), visibility 0.9s;
+}
+
+#preloader.pl-hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Dark textured background */
+.pl-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(40,30,60,0.9) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 70%, rgba(10,40,60,0.8) 0%, transparent 60%),
+    #0a0a16;
+}
+
+/* Subtle noise grain overlay */
+.pl-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Center container */
+.pl-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+  padding: 20px;
+}
+
+/* ── Globe / Compass ── */
+.pl-globe {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pl-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(200,184,154,0.25);
+  animation: ringRotate 6s linear infinite;
+}
+
+.pl-ring-1 { width: 120px; height: 120px; animation-duration: 8s;  border-color: rgba(200,184,154,0.2); }
+.pl-ring-2 { width: 90px;  height: 90px;  animation-duration: 5s;  animation-direction: reverse; border-color: rgba(200,184,154,0.3); }
+.pl-ring-3 { width: 60px;  height: 60px;  animation-duration: 3.5s; border-color: rgba(200,184,154,0.45); }
+
+@keyframes ringRotate {
+  from { transform: rotate(0deg) rotateX(60deg); }
+  to   { transform: rotate(360deg) rotateX(60deg); }
+}
+
+.pl-compass {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  animation: compassSpin 12s linear infinite;
+}
+
+@keyframes compassSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.pl-compass span {
+  position: absolute;
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+}
+
+.pl-n { top: -2px;  left: 50%; transform: translateX(-50%); }
+.pl-s { bottom: -2px; left: 50%; transform: translateX(-50%); }
+.pl-e { right: -4px; top: 50%; transform: translateY(-50%); }
+.pl-w { left: -4px;  top: 50%; transform: translateY(-50%); }
+
+.pl-needle {
+  position: absolute;
+  background: var(--gold);
+  border-radius: 2px;
+  top: 50%; left: 50%;
+  transform-origin: center center;
+}
+
+.pl-needle-ns {
+  width: 1px; height: 28px;
+  transform: translate(-50%, -50%);
+}
+
+.pl-needle-ew {
+  width: 28px; height: 1px;
+  transform: translate(-50%, -50%);
+}
+
+.pl-dot {
+  position: absolute;
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(200,184,154,0.8);
+}
+
+/* ── Brand name ── */
+.pl-brand {
+  display: flex;
+  gap: 1px;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+}
+
+.pl-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: letterReveal 0.5s ease forwards;
+  animation-delay: calc(0.6s + var(--i) * 0.07s);
+}
+
+.pl-space { display: inline-block; width: 0.5em; }
+
+@keyframes letterReveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Tagline ── */
+.pl-tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(0.9rem, 2vw, 1.15rem);
+  color: rgba(200,184,154,0.55);
+  letter-spacing: 0.08em;
+  opacity: 0;
+  animation: fadeInUp 0.6s ease 1.8s forwards;
+}
+
+/* ── Progress bar ── */
+.pl-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  animation: fadeInUp 0.6s ease 2s forwards;
+}
+
+.pl-bar-track {
+  width: clamp(200px, 40vw, 340px);
+  height: 2px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+#pl-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+  border-radius: 2px;
+  transition: width 0.25s ease;
+  box-shadow: 0 0 8px rgba(200,184,154,0.5);
+}
+
+#pl-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ── Step text ── */
+.pl-step {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  color: rgba(200,184,154,0.35);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeInUp 0.6s ease 2.1s forwards;
+  height: 14px;
+}
+
+/* ── Corner decorations ── */
+.pl-corner {
+  position: absolute;
+  width: 28px; height: 28px;
+  border-color: rgba(200,184,154,0.25);
+  border-style: solid;
+  animation: cornerFade 1s ease 0.3s both;
+}
+
+.pl-corner-tl { top: 24px; left: 24px;  border-width: 1px 0 0 1px; }
+.pl-corner-tr { top: 24px; right: 24px; border-width: 1px 1px 0 0; }
+.pl-corner-bl { bottom: 24px; left: 24px;  border-width: 0 0 1px 1px; }
+.pl-corner-br { bottom: 24px; right: 24px; border-width: 0 1px 1px 0; }
+
+@keyframes cornerFade {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Body locked during preload */
+body.loading {
+  overflow: hidden;
+}

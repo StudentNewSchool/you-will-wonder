@@ -10,6 +10,67 @@
 </head>
 <body>
 
+  <!-- ═══════════════════════════════════ PRELOADER ═══════════════════════════════════ -->
+  <div id="preloader">
+    <div class="pl-bg"></div>
+
+    <div class="pl-center">
+      <!-- Animated globe / compass rose -->
+      <div class="pl-globe">
+        <div class="pl-ring pl-ring-1"></div>
+        <div class="pl-ring pl-ring-2"></div>
+        <div class="pl-ring pl-ring-3"></div>
+        <div class="pl-compass">
+          <span class="pl-n">N</span>
+          <span class="pl-s">S</span>
+          <span class="pl-e">E</span>
+          <span class="pl-w">W</span>
+          <div class="pl-needle pl-needle-ns"></div>
+          <div class="pl-needle pl-needle-ew"></div>
+          <div class="pl-dot"></div>
+        </div>
+      </div>
+
+      <!-- Brand name letter-by-letter reveal -->
+      <div class="pl-brand">
+        <span class="pl-letter" style="--i:0">Y</span>
+        <span class="pl-letter" style="--i:1">O</span>
+        <span class="pl-letter" style="--i:2">U</span>
+        <span class="pl-space"> </span>
+        <span class="pl-letter" style="--i:3">W</span>
+        <span class="pl-letter" style="--i:4">I</span>
+        <span class="pl-letter" style="--i:5">L</span>
+        <span class="pl-letter" style="--i:6">L</span>
+        <span class="pl-space"> </span>
+        <span class="pl-letter" style="--i:7">W</span>
+        <span class="pl-letter" style="--i:8">O</span>
+        <span class="pl-letter" style="--i:9">N</span>
+        <span class="pl-letter" style="--i:10">D</span>
+        <span class="pl-letter" style="--i:11">E</span>
+        <span class="pl-letter" style="--i:12">R</span>
+      </div>
+
+      <p class="pl-tagline">Preparing your journey&hellip;</p>
+
+      <!-- Progress bar -->
+      <div class="pl-bar-wrap">
+        <div class="pl-bar-track">
+          <div id="pl-bar-fill"></div>
+        </div>
+        <span id="pl-pct">0%</span>
+      </div>
+
+      <!-- Loading step text -->
+      <p id="pl-step" class="pl-step">Charting the map&hellip;</p>
+    </div>
+
+    <!-- Corner decorations -->
+    <div class="pl-corner pl-corner-tl"></div>
+    <div class="pl-corner pl-corner-tr"></div>
+    <div class="pl-corner pl-corner-bl"></div>
+    <div class="pl-corner pl-corner-br"></div>
+  </div>
+
   <!-- ═══════════════════════════════════ HUD OVERLAY ═══════════════════════════════════ -->
   <div id="hud">
     <!-- Breakpoint Indicator -->
