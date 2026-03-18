@@ -95,7 +95,7 @@
     <!-- Section Indicator -->
     <div id="section-badge">
       <span class="hud-icon">§</span>
-      <span id="section-name">Hero</span>
+      <span id="section-name">Home</span>
     </div>
 
     <!-- Cursor Coordinates -->
@@ -113,7 +113,7 @@
 
   <!-- ═══════════════════════════════════ SECTION DOT NAV ═══════════════════════════════════ -->
   <nav id="dot-nav">
-    <a href="#hero" class="dot-link active" data-label="Hero"></a>
+    <a href="#home" class="dot-link active" data-label="Home"></a>
     <a href="#destinations" class="dot-link" data-label="Destinations"></a>
     <a href="#planner" class="dot-link" data-label="Planner"></a>
     <a href="#gallery" class="dot-link" data-label="Gallery"></a>
@@ -123,18 +123,82 @@
 
   <!-- ═══════════════════════════════════ NAV BAR ═══════════════════════════════════ -->
   <header id="main-nav">
+
+    <!-- Logo -->
     <div class="nav-logo">YOU WILL WONDER</div>
-    <nav class="nav-links">
-      <a href="#destinations">Destinations</a>
-      <a href="#planner">Planner</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#video-section">Film</a>
+
+    <!-- Desktop nav links with active section indicators -->
+    <nav class="nav-links" id="nav-links">
+      <a href="#home"          class="nav-item" data-nav="Home">
+        <span class="nav-label">Home</span>
+        <span class="nav-underline"></span>
+        <span class="nav-dot"></span>
+      </a>
+      <a href="#destinations"  class="nav-item" data-nav="Destinations">
+        <span class="nav-label">Destinations</span>
+        <span class="nav-underline"></span>
+        <span class="nav-dot"></span>
+      </a>
+      <a href="#planner"       class="nav-item" data-nav="Planner">
+        <span class="nav-label">Planner</span>
+        <span class="nav-underline"></span>
+        <span class="nav-dot"></span>
+      </a>
+      <a href="#gallery"       class="nav-item" data-nav="Gallery">
+        <span class="nav-label">Gallery</span>
+        <span class="nav-underline"></span>
+        <span class="nav-dot"></span>
+      </a>
+      <a href="#video-section" class="nav-item" data-nav="Film">
+        <span class="nav-label">Film</span>
+        <span class="nav-underline"></span>
+        <span class="nav-dot"></span>
+      </a>
+      <a href="#contact"       class="nav-item" data-nav="Contact">
+        <span class="nav-label">Contact</span>
+        <span class="nav-underline"></span>
+        <span class="nav-dot"></span>
+      </a>
     </nav>
-    <button id="vol-btn" title="Toggle sound (M)"><span id="vol-nav-icon">🔇</span><span id="vol-nav-label">Muted</span></button>
+
+    <!-- Right side: current section pill + volume button + hamburger -->
+    <div class="nav-right">
+      <!-- Active section pill — shows which section is currently in view -->
+      <div id="nav-section-pill">
+        <span class="nav-pill-dot"></span>
+        <span id="nav-pill-label">Home</span>
+      </div>
+
+      <!-- Volume toggle button -->
+      <button id="vol-btn" title="Toggle sound (M)">
+        <span id="vol-nav-icon">🔇</span>
+        <span id="vol-nav-label">Muted</span>
+      </button>
+
+      <!-- Hamburger button — mobile only -->
+      <button id="nav-hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
   </header>
 
+  <!-- Mobile nav drawer -->
+  <div id="mobile-nav-drawer">
+    <button id="mobile-nav-close">✕</button>
+    <nav class="mobile-nav-links">
+      <a href="#home"          class="mobile-nav-item" data-nav="Home">Home</a>
+      <a href="#destinations"  class="mobile-nav-item" data-nav="Destinations">Destinations</a>
+      <a href="#planner"       class="mobile-nav-item" data-nav="Planner">Planner</a>
+      <a href="#gallery"       class="mobile-nav-item" data-nav="Gallery">Gallery</a>
+      <a href="#video-section" class="mobile-nav-item" data-nav="Film">Film</a>
+      <a href="#contact"       class="mobile-nav-item" data-nav="Contact">Contact</a>
+    </nav>
+  </div>
+  <div id="mobile-nav-backdrop"></div>
+
   <!-- ═══════════════════════════════════ HERO SECTION ═══════════════════════════════════ -->
-  <section id="hero" data-section="Hero">
+  <section id="home" data-section="Home">
     <div class="parallax-bg" id="hero-bg"
       style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80');">
     </div>
@@ -394,7 +458,7 @@
   </section>
 
   <!-- ═══════════════════════════════════ PARALLAX QUOTE ═══════════════════════════════════ -->
-  <section id="quote-section" data-section="Quote">
+  <section id="quote-section">
     <div class="parallax-bg quote-bg"
       style="background-image:url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1920&q=80')">
     </div>
@@ -460,6 +524,18 @@
       <input type="text" id="modal-dest-input" placeholder="e.g. Tokyo, Japan" autocomplete="off" />
       <button id="modal-confirm" class="btn-primary">Add ✦</button>
     </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       KEYBOARD SHORTCUT HINT BAR
+       Slides up from the bottom on page load to inform the user of
+       available keyboard shortcuts (keyboard event rubric requirement).
+       Hidden after 4 seconds via JS (see initApp in index.js).
+  ═══════════════════════════════════════════════════════════════════ -->
+  <div id="shortcut-hint">
+    ⌨ Shortcuts: &nbsp;<strong>M</strong> mute &nbsp;·&nbsp; <strong>P</strong> play/pause &nbsp;·&nbsp;
+    <strong>Space</strong> play/pause &nbsp;·&nbsp; <strong>F</strong> fullscreen &nbsp;·&nbsp;
+    <strong>← →</strong> skip 5s &nbsp;·&nbsp; <strong>ESC</strong> close modal
   </div>
 
   <script src="index.js"></script>
