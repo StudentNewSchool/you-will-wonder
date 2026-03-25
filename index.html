@@ -121,47 +121,13 @@
     <a href="#contact" class="dot-link" data-label="Contact"></a>
   </nav>
 
-  <!-- ═══════════════════════════════════ NAV BAR ═══════════════════════════════════ -->
+  <!-- ═══════════════════════════════════ NAV BAR (minimal header) ═══════════════════════════════════ -->
   <header id="main-nav">
 
     <!-- Logo -->
     <div class="nav-logo">YOU WILL WONDER</div>
 
-    <!-- Desktop nav links with active section indicators -->
-    <nav class="nav-links" id="nav-links">
-      <a href="#home"          class="nav-item" data-nav="Home">
-        <span class="nav-label">Home</span>
-        <span class="nav-underline"></span>
-        <span class="nav-dot"></span>
-      </a>
-      <a href="#destinations"  class="nav-item" data-nav="Destinations">
-        <span class="nav-label">Destinations</span>
-        <span class="nav-underline"></span>
-        <span class="nav-dot"></span>
-      </a>
-      <a href="#planner"       class="nav-item" data-nav="Planner">
-        <span class="nav-label">Planner</span>
-        <span class="nav-underline"></span>
-        <span class="nav-dot"></span>
-      </a>
-      <a href="#gallery"       class="nav-item" data-nav="Gallery">
-        <span class="nav-label">Gallery</span>
-        <span class="nav-underline"></span>
-        <span class="nav-dot"></span>
-      </a>
-      <a href="#video-section" class="nav-item" data-nav="Film">
-        <span class="nav-label">Film</span>
-        <span class="nav-underline"></span>
-        <span class="nav-dot"></span>
-      </a>
-      <a href="#contact"       class="nav-item" data-nav="Contact">
-        <span class="nav-label">Contact</span>
-        <span class="nav-underline"></span>
-        <span class="nav-dot"></span>
-      </a>
-    </nav>
-
-    <!-- Right side: current section pill + volume button + hamburger -->
+    <!-- Right side: section pill + volume button + hamburger -->
     <div class="nav-right">
       <!-- Active section pill — shows which section is currently in view -->
       <div id="nav-section-pill">
@@ -175,7 +141,7 @@
         <span id="vol-nav-label">Muted</span>
       </button>
 
-      <!-- Hamburger button — mobile only -->
+      <!-- Hamburger button — always visible, opens sidebar -->
       <button id="nav-hamburger" aria-label="Open menu">
         <span></span><span></span><span></span>
       </button>
@@ -183,17 +149,44 @@
 
   </header>
 
-  <!-- Mobile nav drawer -->
+  <!-- ═══════════════════════════════════ SIDEBAR NAV ═══════════════════════════════════ -->
   <div id="mobile-nav-drawer">
-    <button id="mobile-nav-close">✕</button>
+
+    <!-- Sidebar header -->
+    <div class="sidebar-header">
+      <div class="sidebar-logo">YOU WILL WONDER</div>
+      <button id="mobile-nav-close" aria-label="Close menu">✕</button>
+    </div>
+
+    <!-- Sidebar nav links -->
     <nav class="mobile-nav-links">
-      <a href="#home"          class="mobile-nav-item" data-nav="Home">Home</a>
-      <a href="#destinations"  class="mobile-nav-item" data-nav="Destinations">Destinations</a>
-      <a href="#planner"       class="mobile-nav-item" data-nav="Planner">Planner</a>
-      <a href="#gallery"       class="mobile-nav-item" data-nav="Gallery">Gallery</a>
-      <a href="#video-section" class="mobile-nav-item" data-nav="Film">Film</a>
-      <a href="#contact"       class="mobile-nav-item" data-nav="Contact">Contact</a>
+      <a href="#home"          class="mobile-nav-item" data-nav="Home">
+        <span class="sidebar-item-num">01</span>Home
+      </a>
+      <a href="#destinations"  class="mobile-nav-item" data-nav="Destinations">
+        <span class="sidebar-item-num">02</span>Destinations
+      </a>
+      <a href="#planner"       class="mobile-nav-item" data-nav="Planner">
+        <span class="sidebar-item-num">03</span>Planner
+      </a>
+      <a href="#gallery"       class="mobile-nav-item" data-nav="Gallery">
+        <span class="sidebar-item-num">04</span>Gallery
+      </a>
+      <a href="#video-section" class="mobile-nav-item" data-nav="Film">
+        <span class="sidebar-item-num">05</span>Film
+      </a>
+      <a href="#contact"       class="mobile-nav-item" data-nav="Contact">
+        <span class="sidebar-item-num">06</span>Contact
+      </a>
     </nav>
+
+    <!-- Sidebar footer -->
+    <div class="sidebar-footer">
+      <p class="sidebar-tagline">Crafting extraordinary journeys</p>
+      <div class="sidebar-divider"></div>
+      <p class="sidebar-credit">© 2024 You Will Wonder</p>
+    </div>
+
   </div>
   <div id="mobile-nav-backdrop"></div>
 
@@ -360,11 +353,10 @@
   <section id="video-section" data-section="Film">
     <div class="video-parallax-wrap">
 
-      <!-- Video Element — loop removed so "ended" fires -->
-      <video id="hero-video" autoplay muted playsinline
-        poster="https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1920&q=80">
-        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
-      </video>
+      <!-- YouTube IFrame — controlled via YouTube IFrame API in index.js -->
+      <div id="yt-player-wrap">
+        <div id="hero-video"></div>
+      </div>
 
       <div class="video-overlay-grad"></div>
 
@@ -538,6 +530,7 @@
     <strong>← →</strong> skip 5s &nbsp;·&nbsp; <strong>ESC</strong> close modal
   </div>
 
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script src="index.js"></script>
 </body>
 </html>

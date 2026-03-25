@@ -166,7 +166,7 @@ ul { list-style: none; }
 }
 
 /* ══════════════════════════════════════════════════
-   NAV BAR  —  Enhanced with active section indicator
+   NAV BAR  —  Minimal header with sidebar hamburger
 ══════════════════════════════════════════════════ */
 
 /* ── Main nav wrapper ── */
@@ -177,7 +177,7 @@ ul { list-style: none; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 50px;
+  padding: 0 32px;
   height: 68px;
   background: transparent;
   transition: background 0.45s ease, backdrop-filter 0.45s ease,
@@ -204,98 +204,6 @@ ul { list-style: none; }
   transition: opacity 0.3s;
 }
 .nav-logo:hover { opacity: 0.75; }
-
-/* ── Desktop nav links container ── */
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* ── Individual nav item ── */
-.nav-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  padding: 8px 14px;
-  border-radius: 8px;
-  transition: background 0.25s ease;
-  cursor: pointer;
-}
-
-.nav-item:hover {
-  background: rgba(200,184,154,0.08);
-}
-
-/* Label text */
-.nav-label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  color: rgba(255,255,255,0.6);
-  text-transform: uppercase;
-  transition: color 0.25s ease;
-  white-space: nowrap;
-}
-
-/* Animated gold underline — hidden by default, slides in on active */
-.nav-underline {
-  display: block;
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  transform: translateX(-50%) scaleX(0);
-  width: calc(100% - 20px);
-  height: 2px;
-  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
-  border-radius: 2px;
-  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-              opacity 0.35s ease;
-  opacity: 0;
-  box-shadow: 0 0 8px rgba(200,184,154,0.6);
-}
-
-/* Glowing dot above the label — visible only when active */
-.nav-dot {
-  display: block;
-  position: absolute;
-  top: 5px;
-  left: 50%;
-  transform: translateX(-50%) scale(0);
-  width: 4px; height: 4px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 6px rgba(200,184,154,0.9);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
-  opacity: 0;
-}
-
-/* Hover state — brighten label */
-.nav-item:hover .nav-label {
-  color: rgba(255,255,255,0.9);
-}
-.nav-item:hover .nav-underline {
-  transform: translateX(-50%) scaleX(0.6);
-  opacity: 0.5;
-}
-
-/* ── ACTIVE state ── applied by JS when section is in view ── */
-.nav-item.nav-active .nav-label {
-  color: var(--gold-light);
-  font-weight: 500;
-}
-
-.nav-item.nav-active .nav-underline {
-  transform: translateX(-50%) scaleX(1);
-  opacity: 1;
-}
-
-.nav-item.nav-active .nav-dot {
-  transform: translateX(-50%) scale(1);
-  opacity: 1;
-}
 
 /* ── Right side wrapper ── */
 .nav-right {
@@ -371,15 +279,15 @@ ul { list-style: none; }
   box-shadow: 0 0 12px rgba(200,184,154,0.25);
 }
 
-/* ── Hamburger button (mobile only) ── */
+/* ── Hamburger button — always visible ── */
 #nav-hamburger {
-  display: none;
+  display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 5px;
-  width: 36px; height: 36px;
-  border-radius: 8px;
+  width: 40px; height: 40px;
+  border-radius: 10px;
   background: rgba(200,184,154,0.1);
   border: 1px solid rgba(200,184,154,0.25);
   transition: background 0.3s;
@@ -398,89 +306,160 @@ ul { list-style: none; }
 #nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
 /* ══════════════════════════════════════════════════
-   MOBILE NAV DRAWER
+   SIDEBAR NAV  —  Slides in from LEFT on hamburger click
 ══════════════════════════════════════════════════ */
 #mobile-nav-drawer {
   position: fixed;
-  top: 0; right: 0;
-  width: min(300px, 85vw);
+  top: 0; left: 0;
+  width: min(320px, 88vw);
   height: 100vh;
-  background: rgba(12, 12, 24, 0.98);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-left: 1px solid rgba(200,184,154,0.15);
+  background: rgba(10, 10, 20, 0.99);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-right: 1px solid rgba(200,184,154,0.15);
   z-index: 9998;
   display: flex;
   flex-direction: column;
-  padding: 80px 36px 40px;
-  transform: translateX(100%);
-  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  padding: 0 0 40px;
+  transform: translateX(-100%);
+  transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  overflow: hidden;
 }
 #mobile-nav-drawer.open {
   transform: translateX(0);
 }
 
+/* Sidebar top header */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 28px;
+  border-bottom: 1px solid rgba(200,184,154,0.1);
+  margin-bottom: 16px;
+}
+
+.sidebar-logo {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  font-weight: 600;
+}
+
 #mobile-nav-close {
-  position: absolute;
-  top: 22px; right: 22px;
-  font-size: 1.1rem;
+  font-size: 1rem;
   color: var(--gold-light);
   background: rgba(200,184,154,0.1);
   border: 1px solid rgba(200,184,154,0.2);
   border-radius: 50%;
-  width: 34px; height: 34px;
+  width: 32px; height: 32px;
   display: flex; align-items: center; justify-content: center;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.2s;
+  flex-shrink: 0;
 }
-#mobile-nav-close:hover { background: rgba(200,184,154,0.2); }
+#mobile-nav-close:hover {
+  background: rgba(200,184,154,0.22);
+  transform: rotate(90deg);
+}
 
+/* Sidebar nav link list */
 .mobile-nav-links {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
+  padding: 0 16px;
+  flex: 1;
 }
 
 .mobile-nav-item {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-weight: 400;
-  letter-spacing: 0.12em;
-  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.45);
   text-transform: uppercase;
-  padding: 14px 0;
-  border-bottom: 1px solid rgba(200,184,154,0.08);
-  transition: color 0.25s ease, padding-left 0.25s ease;
+  padding: 16px 14px;
+  border-bottom: 1px solid rgba(200,184,154,0.07);
+  transition: color 0.25s ease, background 0.25s ease, padding-left 0.25s ease;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  border-radius: 8px;
+  position: relative;
 }
-.mobile-nav-item::before {
-  content: '✦';
-  font-size: 0.5rem;
-  color: var(--gold);
-  opacity: 0;
-  transition: opacity 0.25s;
+
+/* Numbered label beside each link */
+.sidebar-item-num {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: rgba(200,184,154,0.35);
+  letter-spacing: 0.12em;
+  transition: color 0.25s;
+  flex-shrink: 0;
+  min-width: 20px;
 }
+
 .mobile-nav-item:hover,
 .mobile-nav-item.nav-active {
   color: var(--gold-light);
-  padding-left: 6px;
+  background: rgba(200,184,154,0.06);
+  padding-left: 20px;
 }
-.mobile-nav-item:hover::before,
-.mobile-nav-item.nav-active::before {
-  opacity: 1;
+.mobile-nav-item:hover .sidebar-item-num,
+.mobile-nav-item.nav-active .sidebar-item-num {
+  color: var(--gold);
 }
 
-/* Semi-transparent backdrop behind drawer */
+/* Active gold left bar */
+.mobile-nav-item.nav-active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 20%; bottom: 20%;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--gold-dark), var(--gold));
+  border-radius: 2px;
+}
+
+/* Sidebar footer */
+.sidebar-footer {
+  padding: 24px 28px 0;
+  border-top: 1px solid rgba(200,184,154,0.08);
+  margin-top: auto;
+}
+
+.sidebar-tagline {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.8rem;
+  color: rgba(200,184,154,0.35);
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: rgba(200,184,154,0.1);
+  margin-bottom: 10px;
+}
+
+.sidebar-credit {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: rgba(200,184,154,0.25);
+  letter-spacing: 0.12em;
+}
+
+/* Semi-transparent backdrop behind sidebar */
 #mobile-nav-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(2px);
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(3px);
   z-index: 9997;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.45s ease;
 }
 #mobile-nav-backdrop.open {
   opacity: 1;
@@ -979,6 +958,29 @@ h2 em {
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
   object-fit: cover;
+}
+
+/* YouTube IFrame player wrapper — fills the section like a video */
+#yt-player-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* let clicks through to custom controls */
+  overflow: hidden;
+  z-index: 0;
+}
+
+#yt-player-wrap iframe,
+#yt-player-wrap #hero-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 177.78vh; /* 16:9 ratio based on height */
+  min-width: 100%;
+  height: 56.25vw; /* 16:9 ratio based on width */
+  min-height: 100%;
+  transform: translate(-50%, -50%);
+  border: none;
+  pointer-events: none;
 }
 
 .video-overlay-grad {

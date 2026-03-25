@@ -57,8 +57,8 @@ const scrollBar = $('scroll-progress-bar');   // thin gold line at top of viewpo
 const mainNav = $('main-nav');   // sticky header that turns opaque on scroll
 const volBtn  = $('vol-btn');    // mute/unmute button in nav
 
-/* -- Video element -- */
-const heroVideo = $('hero-video');  // the <video> element in the Film section
+/* -- Video element (YouTube IFrame API player — initialised later) -- */
+let heroVideo = null;  // Will hold the YT.Player instance after API loads
 
 /* -- Custom Video Player controls -- */
 const vpPlayBtn       = $('vp-play-btn');       // ▶ / ⏸ toggle button
@@ -371,25 +371,24 @@ $$('.dest-card').forEach(card => {
 function setMuteState(muted) {
   isMuted = muted;
 
-  if (heroVideo) {
-    heroVideo.muted = muted;
-    // If unmuting but volume was 0 (e.g. first unmute), set to 70% so sound is audible
-    if (!muted && heroVideo.volume === 0) heroVideo.volume = 0.7;
+  if (heroVideo && typeof heroVideo.mute === 'function') {
+    if (muted) {
+      heroVideo.mute();
+    } else {
+      heroVideo.unMute();
+      // If volume was 0, restore to 70%
+      if (heroVideo.getVolume() === 0) {
+        heroVideo.setVolume(70);
+        ytVolume = 70;
+      }
+    }
   }
 
-  // updateVolumeUI keeps all badges, sliders, and icons in sync
-  const vol = heroVideo ? heroVideo.volume : 0;
-  if (typeof updateVolumeUI === 'function') {
-    updateVolumeUI(vol, muted);
-  } else {
-    // Fallback if player hasn't fully initialised yet
-    hudVolIcon.textContent  = muted ? '🔇' : '🔊';
-    hudVolLabel.textContent = muted ? 'Muted' : 'Sound On';
-    const navIcon  = $('vol-nav-icon');
-    const navLabel = $('vol-nav-label');
-    if (navIcon)  navIcon.textContent  = muted ? '🔇' : '🔊';
-    if (navLabel) navLabel.textContent = muted ? 'Muted' : 'Sound On';
-  }
+  // updateVolumeUI uses 0-100 scale (YT API scale)
+  const vol = (heroVideo && typeof heroVideo.getVolume === 'function')
+    ? heroVideo.getVolume()
+    : ytVolume;
+  updateVolumeUI(vol, muted);
 
   showToast(muted ? '🔇 Audio muted' : '🔊 Audio on');
 }
@@ -399,37 +398,40 @@ volBtn.addEventListener('click', () => setMuteState(!isMuted));
 
 
 /* ═══════════════════════════════════════════════════════════════════
-   EVENT 8 ── VIDEO EVENTS
-   All interactions with the <video> element are handled here:
-   play, pause, ended, timeupdate, volumechange, loadedmetadata, progress
+   EVENT 8 ── VIDEO EVENTS (YouTube IFrame API)
+   The YouTube IFrame API is loaded via a <script> tag in index.html.
+   When it's ready it calls window.onYouTubeIframeAPIReady(), which we
+   define here. All custom player controls are wired to the YT.Player
+   instance so every feature — play/pause, seek, volume, speed, mute,
+   forward/back, ended overlay — works exactly as before.
 ═══════════════════════════════════════════════════════════════════ */
 
+/* YouTube video ID extracted from: https://youtu.be/F02_MVdAqCk */
+const YT_VIDEO_ID = 'F02_MVdAqCk';
+
+/* Internal state mirroring what the YT player is doing */
+let ytDuration  = 0;   // total duration in seconds (set on ready)
+let ytCurrent   = 0;   // current playback time in seconds (polled)
+let ytVolume    = 0;   // 0–100 (mirrors YT API scale)
+let ytPaused    = false;
+let ytEnded     = false;
+let ytPollTimer = null; // setInterval ID for the timeupdate equivalent
+
 /* ── Helper: format seconds as "m:ss" string ── */
-/**
- * Converts a raw seconds value into a human-readable time string.
- * e.g.  65 → "1:05"   |   9 → "0:09"
- *
- * @param {number} s - Seconds (float or int)
- * @returns {string}
- */
 function formatTime(s) {
-  if (isNaN(s)) return '0:00';
-  const m   = Math.floor(s / 60);          // whole minutes
-  const sec = Math.floor(s % 60);          // remaining seconds
-  return m + ':' + (sec < 10 ? '0' : '') + sec;  // pad seconds to 2 digits
+  if (isNaN(s) || s < 0) return '0:00';
+  const m   = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
 }
 
-/* ── Helper: update the status badge (Playing / Paused / Ended) ── */
-/**
- * Reads the current video state and updates the status badge text and colour class.
- * Called after every play/pause/ended event.
- */
+/* ── Helper: update status badge (Playing / Paused / Ended) ── */
 function updateVideoStatusBadge() {
-  if (!heroVideo || !vpStatusBadge) return;
-  if (heroVideo.ended) {
+  if (!vpStatusBadge) return;
+  if (ytEnded) {
     vpStatusBadge.textContent = '⏹ Ended';
     vpStatusBadge.className   = 'vp-badge ended';
-  } else if (heroVideo.paused) {
+  } else if (ytPaused) {
     vpStatusBadge.textContent = '⏸ Paused';
     vpStatusBadge.className   = 'vp-badge paused';
   } else {
@@ -438,20 +440,9 @@ function updateVideoStatusBadge() {
   }
 }
 
-/* ── Helper: sync all volume UI elements at once ── */
-/**
- * Updates every volume-related UI piece in a single call so they never drift:
- * - slider fill and value
- * - percentage label
- * - HUD badge
- * - nav button icon + label
- * - mute button icon
- *
- * @param {number}  vol   - Volume level 0.0 – 1.0
- * @param {boolean} muted - Whether audio is muted
- */
+/* ── Helper: sync all volume UI ── */
 function updateVolumeUI(vol, muted) {
-  const pct = muted ? 0 : Math.round(vol * 100);  // display 0% when muted
+  const pct = muted ? 0 : Math.round(vol);   // vol is already 0–100 from YT API
   if (vpVolFill)   vpVolFill.style.width   = pct + '%';
   if (vpVolSlider) vpVolSlider.value        = pct;
   if (vpVolPct)    vpVolPct.textContent     = pct + '%';
@@ -465,168 +456,191 @@ function updateVolumeUI(vol, muted) {
   if (navLabel) navLabel.textContent = muted ? 'Muted' : 'Sound On';
 }
 
-/* ── VIDEO EVENT: timeupdate ──
-   Fires many times per second while the video plays.
-   Updates the seek-bar fill, the seek input position, and the time display. */
-if (heroVideo) {
-  heroVideo.addEventListener('timeupdate', () => {
-    if (!heroVideo.duration) return;  // Guard: duration not yet known
-    const pct = (heroVideo.currentTime / heroVideo.duration) * 100;
+/* ── Poll timer: replaces the native 'timeupdate' event ──
+   YouTube IFrame API doesn't fire a timeupdate event, so we poll
+   every 250ms to keep the seek bar and time display updated.       */
+function startYtPoll() {
+  if (ytPollTimer) clearInterval(ytPollTimer);
+  ytPollTimer = setInterval(() => {
+    if (!heroVideo || ytPaused || ytEnded) return;
+    ytCurrent  = heroVideo.getCurrentTime();
+    ytDuration = heroVideo.getDuration();
+    if (!ytDuration) return;
 
-    if (vpSeekFill) vpSeekFill.style.width = pct + '%';  // Update colored fill
-    if (vpSeek)     vpSeek.value           = pct;        // Sync range thumb position
-    if (vpTimDisplay) {
-      // Show "current / total" e.g. "0:22 / 1:05"
-      vpTimDisplay.textContent =
-        formatTime(heroVideo.currentTime) + ' / ' + formatTime(heroVideo.duration);
-    }
-    updateVideoStatusBadge();
-  });
-
-  /* ── VIDEO EVENT: progress ──
-     Fires as the browser downloads the video buffer.
-     Shows the buffered (downloaded) portion of the seek bar in a lighter colour. */
-  heroVideo.addEventListener('progress', () => {
-    if (!heroVideo.duration || !heroVideo.buffered.length) return;
-    // buffered.end(last) gives the furthest point buffered
-    const bufferedEnd = heroVideo.buffered.end(heroVideo.buffered.length - 1);
-    const pct = (bufferedEnd / heroVideo.duration) * 100;
-    if (vpSeekBuffered) vpSeekBuffered.style.width = pct + '%';
-  });
-
-  /* ── VIDEO EVENT: ended ──
-     Fires when the video reaches its last frame.
-     Shows the "Video Ended" overlay and updates UI. */
-  heroVideo.addEventListener('ended', () => {
-    if (videoEndedOverlay) videoEndedOverlay.classList.remove('hidden');
-    updateVideoStatusBadge();
-    if (vpPlayBtn) vpPlayBtn.textContent = '▶';  // Reset icon to Play
-    showToast('⏹ Video ended');
-  });
-
-  /* ── VIDEO EVENT: play ──
-     Fires when playback starts (or resumes after pause). */
-  heroVideo.addEventListener('play', () => {
-    updateVideoStatusBadge();
-    if (vpPlayBtn) vpPlayBtn.textContent = '⏸';  // Show Pause icon
-  });
-
-  /* ── VIDEO EVENT: pause ──
-     Fires when playback is paused. */
-  heroVideo.addEventListener('pause', () => {
-    updateVideoStatusBadge();
-    if (vpPlayBtn) vpPlayBtn.textContent = '▶';  // Show Play icon
-  });
-
-  /* ── VIDEO EVENT: volumechange ──
-     Fires when heroVideo.volume or heroVideo.muted changes programmatically. */
-  heroVideo.addEventListener('volumechange', () => {
-    updateVolumeUI(heroVideo.volume, heroVideo.muted);
-    isMuted = heroVideo.muted;  // Keep isMuted state in sync
-  });
-
-  /* ── VIDEO EVENT: loadedmetadata ──
-     Fires once the browser knows the video's duration, width, height etc.
-     Used to initialise the time display and volume UI on first load. */
-  heroVideo.addEventListener('loadedmetadata', () => {
-    if (vpTimDisplay) vpTimDisplay.textContent = '0:00 / ' + formatTime(heroVideo.duration);
-    updateVolumeUI(heroVideo.volume, heroVideo.muted);
-    updateVideoStatusBadge();
-  });
+    const pct = (ytCurrent / ytDuration) * 100;
+    if (vpSeekFill)    vpSeekFill.style.width    = pct + '%';
+    if (vpSeek)        vpSeek.value              = pct;
+    if (vpTimDisplay)  vpTimDisplay.textContent  =
+      formatTime(ytCurrent) + ' / ' + formatTime(ytDuration);
+  }, 250);
 }
 
-/* ── CLICK EVENT: Play / Pause button ──
-   Clicking ▶ starts playback; clicking ⏸ pauses it.
-   If the video had ended, it resets to the beginning first. */
+/* ── YouTube IFrame API callback ──
+   Called automatically by the YT script when it has fully loaded.
+   Creates the player inside the <div id="hero-video"> placeholder. */
+window.onYouTubeIframeAPIReady = function () {
+  heroVideo = new YT.Player('hero-video', {
+    videoId: YT_VIDEO_ID,
+    playerVars: {
+      autoplay:       1,
+      mute:           1,      // Start muted (mirrors original behaviour)
+      controls:       0,      // Hide YouTube native controls
+      disablekb:      1,      // Disable YT keyboard shortcuts (we handle them)
+      rel:            0,      // No related videos at end
+      modestbranding: 1,
+      playsinline:    1,
+      enablejsapi:    1,
+      origin:         window.location.origin || 'http://localhost'
+    },
+    events: {
+      onReady:       onYtReady,
+      onStateChange: onYtStateChange
+    }
+  });
+};
+
+function onYtReady(event) {
+  ytDuration = heroVideo.getDuration();
+  ytVolume   = heroVideo.getVolume();   // 0–100
+  isMuted    = true;  // Starts muted
+
+  // Initialise UI
+  if (vpTimDisplay) vpTimDisplay.textContent = '0:00 / ' + formatTime(ytDuration);
+  updateVolumeUI(ytVolume, isMuted);
+  updateVideoStatusBadge();
+
+  // Set initial volume slider to 70% for when user unmutes
+  ytVolume = 70;
+  heroVideo.setVolume(70);
+
+  startYtPoll();
+}
+
+/* YT player state constants:
+   -1 unstarted | 0 ended | 1 playing | 2 paused | 3 buffering | 5 cued */
+function onYtStateChange(event) {
+  const s = event.data;
+
+  if (s === YT.PlayerState.PLAYING) {
+    ytPaused = false;
+    ytEnded  = false;
+    if (vpPlayBtn) vpPlayBtn.textContent = '⏸';
+    if (videoEndedOverlay) videoEndedOverlay.classList.add('hidden');
+    startYtPoll();
+
+  } else if (s === YT.PlayerState.PAUSED) {
+    ytPaused = true;
+    ytCurrent = heroVideo.getCurrentTime();
+    if (vpPlayBtn) vpPlayBtn.textContent = '▶';
+
+  } else if (s === YT.PlayerState.ENDED) {
+    ytPaused = true;
+    ytEnded  = true;
+    clearInterval(ytPollTimer);
+    if (vpPlayBtn) vpPlayBtn.textContent = '▶';
+    if (videoEndedOverlay) videoEndedOverlay.classList.remove('hidden');
+    // Snap seek bar to 100%
+    if (vpSeekFill) vpSeekFill.style.width = '100%';
+    if (vpSeek)     vpSeek.value           = '100';
+    showToast('⏹ Video ended');
+  }
+
+  updateVideoStatusBadge();
+}
+
+/* ── CLICK: Play / Pause button ── */
 if (vpPlayBtn) {
   vpPlayBtn.addEventListener('click', () => {
     if (!heroVideo) return;
-    if (heroVideo.paused || heroVideo.ended) {
-      if (heroVideo.ended) {
-        heroVideo.currentTime = 0;  // Rewind if it had ended
-        if (videoEndedOverlay) videoEndedOverlay.classList.add('hidden');
-      }
-      heroVideo.play();
+    if (ytEnded) {
+      heroVideo.seekTo(0, true);
+      heroVideo.playVideo();
+      ytEnded = false;
+      if (videoEndedOverlay) videoEndedOverlay.classList.add('hidden');
+      showToast('▶ Playing');
+    } else if (ytPaused) {
+      heroVideo.playVideo();
       showToast('▶ Playing');
     } else {
-      heroVideo.pause();
+      heroVideo.pauseVideo();
       showToast('⏸ Paused');
     }
   });
 }
 
-/* ── CLICK EVENT: Replay button (shown in ended overlay) ── */
+/* ── CLICK: Replay button (ended overlay) ── */
 if (replayBtn) {
   replayBtn.addEventListener('click', () => {
     if (!heroVideo) return;
-    heroVideo.currentTime = 0;                                  // Rewind to start
-    if (videoEndedOverlay) videoEndedOverlay.classList.add('hidden'); // Hide overlay
-    heroVideo.play();
+    heroVideo.seekTo(0, true);
+    heroVideo.playVideo();
+    ytEnded = false;
+    if (videoEndedOverlay) videoEndedOverlay.classList.add('hidden');
     showToast('↺ Replaying');
   });
 }
 
-/* ── CLICK EVENTS: Skip back / forward buttons ──
-   Moves the playback position ±10 seconds, clamped to valid range. */
+/* ── CLICK: Skip back / forward ── */
 if (vpSkipBack) {
   vpSkipBack.addEventListener('click', () => {
-    if (heroVideo) heroVideo.currentTime = Math.max(0, heroVideo.currentTime - 10);
+    if (!heroVideo) return;
+    heroVideo.seekTo(Math.max(0, heroVideo.getCurrentTime() - 10), true);
     showToast('⟨ −10s');
   });
 }
 if (vpSkipFwd) {
   vpSkipFwd.addEventListener('click', () => {
-    if (heroVideo) heroVideo.currentTime = Math.min(heroVideo.duration, heroVideo.currentTime + 10);
+    if (!heroVideo) return;
+    heroVideo.seekTo(Math.min(ytDuration, heroVideo.getCurrentTime() + 10), true);
     showToast('10s ⟩');
   });
 }
 
-/* ── INPUT EVENT: Seek bar drag ──
-   As the user drags the seek slider, we convert the 0–100 range value
-   into actual video time in seconds and jump to that position. */
+/* ── INPUT: Seek bar drag ── */
 if (vpSeek) {
   vpSeek.addEventListener('input', () => {
-    if (!heroVideo || !heroVideo.duration) return;
-    const t = (vpSeek.value / 100) * heroVideo.duration; // Convert % to seconds
-    heroVideo.currentTime = t;
+    if (!heroVideo || !ytDuration) return;
+    const t = (vpSeek.value / 100) * ytDuration;
+    heroVideo.seekTo(t, true);
     if (vpSeekFill) vpSeekFill.style.width = vpSeek.value + '%';
   });
 }
 
-/* ── INPUT EVENT: Volume slider drag ──
-   Maps the 0–100 slider to heroVideo.volume (0.0 – 1.0).
-   Auto-mutes when dragged to 0, auto-unmutes when dragged above 0. */
+/* ── INPUT: Volume slider drag ── */
 if (vpVolSlider) {
   vpVolSlider.addEventListener('input', () => {
     if (!heroVideo) return;
-    const vol       = vpVolSlider.value / 100;
-    heroVideo.volume = vol;
-    heroVideo.muted  = vol === 0;  // If slider at 0, treat as muted
-    isMuted = heroVideo.muted;
+    const vol = parseInt(vpVolSlider.value);  // 0–100
+    heroVideo.setVolume(vol);
+    ytVolume = vol;
+    if (vol === 0) {
+      heroVideo.mute();
+      isMuted = true;
+    } else {
+      heroVideo.unMute();
+      isMuted = false;
+    }
     updateVolumeUI(vol, isMuted);
   });
 }
 
-/* ── CLICK EVENT: Mute button (inside player bar) ── */
+/* ── CLICK: Mute button ── */
 if (vpMuteBtn) {
   vpMuteBtn.addEventListener('click', () => setMuteState(!isMuted));
 }
 
-/* ── CHANGE EVENT: Playback speed select ──
-   Sets heroVideo.playbackRate to the chosen speed (0.25× – 2×). */
+/* ── CHANGE: Speed select ── */
 if (vpSpeedSelect) {
   vpSpeedSelect.addEventListener('change', () => {
     if (!heroVideo) return;
     const spd = parseFloat(vpSpeedSelect.value);
-    heroVideo.playbackRate = spd;
+    heroVideo.setPlaybackRate(spd);
     if (vpSpeedBadge) vpSpeedBadge.textContent = spd + '× Speed';
     showToast('Speed: ' + spd + '×');
   });
 }
 
-/* ── CHANGE EVENT: Quality select ──
-   Visual indicator only (a single MP4 can't switch quality streams).
-   Still demonstrates the change event and badge update pattern. */
+/* ── CHANGE: Quality select (visual indicator only) ── */
 if (vpQualitySelect) {
   vpQualitySelect.addEventListener('change', () => {
     const q = vpQualitySelect.options[vpQualitySelect.selectedIndex].text;
@@ -635,18 +649,14 @@ if (vpQualitySelect) {
   });
 }
 
-/* ── CLICK EVENT: Fullscreen button ──
-   Requests full-screen on the entire video section element.
-   Pressing it again (or pressing ESC) exits fullscreen. */
+/* ── CLICK: Fullscreen button ── */
 if (vpFullscreenBtn) {
   vpFullscreenBtn.addEventListener('click', () => {
     const section = $('video-section');
     if (!document.fullscreenElement) {
-      // Enter fullscreen
-      section.requestFullscreen && section.requestFullscreen();
+      section && section.requestFullscreen && section.requestFullscreen();
       showToast('⛶ Fullscreen');
     } else {
-      // Exit fullscreen
       document.exitFullscreen && document.exitFullscreen();
       showToast('↙ Exited fullscreen');
     }
@@ -1037,12 +1047,12 @@ document.addEventListener('keydown', e => {
 
   /* ── P key → Toggle video play/pause ── */
   if ((e.key === 'p' || e.key === 'P') && !isTyping) {
-    if (heroVideo) {
-      if (heroVideo.paused) {
-        heroVideo.play();
+    if (heroVideo && typeof heroVideo.getPlayerState === 'function') {
+      if (ytPaused || ytEnded) {
+        heroVideo.playVideo();
         showToast('▶ Video playing (P)');
       } else {
-        heroVideo.pause();
+        heroVideo.pauseVideo();
         showToast('⏸ Video paused (P)');
       }
     }
@@ -1050,10 +1060,15 @@ document.addEventListener('keydown', e => {
 
   /* ── Space bar → Toggle video play/pause ── */
   if (e.key === ' ' && !isTyping) {
-    e.preventDefault(); // Prevent page from scrolling on spacebar
-    if (heroVideo) {
-      if (heroVideo.paused) { heroVideo.play(); showToast('▶ Playing (Space)'); }
-      else                  { heroVideo.pause(); showToast('⏸ Paused (Space)'); }
+    e.preventDefault();
+    if (heroVideo && typeof heroVideo.getPlayerState === 'function') {
+      if (ytPaused || ytEnded) {
+        heroVideo.playVideo();
+        showToast('▶ Playing (Space)');
+      } else {
+        heroVideo.pauseVideo();
+        showToast('⏸ Paused (Space)');
+      }
     }
   }
 
@@ -1070,13 +1085,17 @@ document.addEventListener('keydown', e => {
 
   /* ── Arrow Left → Skip back 5 seconds ── */
   if (e.key === 'ArrowLeft' && !isTyping) {
-    if (heroVideo) heroVideo.currentTime = Math.max(0, heroVideo.currentTime - 5);
+    if (heroVideo && typeof heroVideo.getCurrentTime === 'function') {
+      heroVideo.seekTo(Math.max(0, heroVideo.getCurrentTime() - 5), true);
+    }
     showToast('⟨ −5s (←)');
   }
 
   /* ── Arrow Right → Skip forward 5 seconds ── */
   if (e.key === 'ArrowRight' && !isTyping) {
-    if (heroVideo) heroVideo.currentTime = Math.min(heroVideo.duration, heroVideo.currentTime + 5);
+    if (heroVideo && typeof heroVideo.getCurrentTime === 'function') {
+      heroVideo.seekTo(Math.min(ytDuration, heroVideo.getCurrentTime() + 5), true);
+    }
     showToast('5s ⟩ (→)');
   }
 
