@@ -42,17 +42,17 @@ input, select, textarea { font-family: var(--font-body); font-size: 1rem; outlin
 ul { list-style: none; }
 
 /* ══════════════════════════════════════════════════
-   HUD OVERLAY  —  bottom-left stack
+   HUD OVERLAY  —  bottom-RIGHT stack
 ══════════════════════════════════════════════════ */
 #hud {
   position: fixed;
   bottom: 18px;
-  left: 50px;
+  right: 18px;
   z-index: 9999;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  align-items: flex-start;
+  align-items: flex-end;
   pointer-events: none;
 }
 
@@ -592,7 +592,6 @@ ul { list-style: none; }
 
 .btn-primary:hover {
   background: transparent;
-  color: var(--gold);
   color: var(--white);
   box-shadow: 0 0 20px rgba(200,184,154,0.4);
   transform: translateY(-2px);
@@ -964,7 +963,7 @@ h2 em {
 #yt-player-wrap {
   position: absolute;
   inset: 0;
-  pointer-events: none; /* let clicks through to custom controls */
+  pointer-events: none;
   overflow: hidden;
   z-index: 0;
 }
@@ -974,9 +973,9 @@ h2 em {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 177.78vh; /* 16:9 ratio based on height */
+  width: 177.78vh;
   min-width: 100%;
-  height: 56.25vw; /* 16:9 ratio based on width */
+  height: 56.25vw;
   min-height: 100%;
   transform: translate(-50%, -50%);
   border: none;
@@ -1098,13 +1097,8 @@ h2 em {
   transition: opacity 0.4s;
 }
 
-/* Auto-hide: show on hover over video section */
-#video-section:not(:hover) #video-player-bar {
-  opacity: 0.15;
-}
-#video-section:hover #video-player-bar {
-  opacity: 1;
-}
+#video-section:not(:hover) #video-player-bar { opacity: 0.15; }
+#video-section:hover #video-player-bar { opacity: 1; }
 
 /* ── Status Row ── */
 .vp-status-row {
@@ -1585,9 +1579,7 @@ h2 em {
    RESPONSIVE — MOBILE: 320px – 640px
 ══════════════════════════════════════════════════ */
 @media (max-width: 640px) {
-  #main-nav {
-    padding: 0 18px;
-  }
+  #main-nav { padding: 0 18px; }
 
   .nav-links { display: none; }
   #nav-section-pill { display: flex; }
@@ -1611,13 +1603,8 @@ h2 em {
 
   .g-item.wide, .g-item.tall { grid-column: auto; grid-row: auto; }
 
-  .planner-form {
-    grid-template-columns: 1fr;
-  }
-
-  .contact-form {
-    grid-template-columns: 1fr;
-  }
+  .planner-form { grid-template-columns: 1fr; }
+  .contact-form { grid-template-columns: 1fr; }
 
   .planner-inner, .contact-inner { padding: 0 16px; }
 
@@ -1630,7 +1617,8 @@ h2 em {
 
   #main-footer { padding: 40px 20px; }
 
-  #hud { top: 8px; right: 8px; gap: 4px; }
+  /* HUD mobile — keep bottom-right */
+  #hud { bottom: 8px; right: 8px; gap: 4px; }
   #hud > div { font-size: 9px; padding: 3px 8px; }
 }
 
@@ -1661,7 +1649,6 @@ h2 em {
   pointer-events: none;
 }
 
-/* Dark textured background */
 .pl-bg {
   position: absolute;
   inset: 0;
@@ -1671,7 +1658,6 @@ h2 em {
     #0a0a16;
 }
 
-/* Subtle noise grain overlay */
 .pl-bg::after {
   content: '';
   position: absolute;
@@ -1681,7 +1667,6 @@ h2 em {
   pointer-events: none;
 }
 
-/* Center container */
 .pl-center {
   position: relative;
   z-index: 2;
@@ -1693,7 +1678,6 @@ h2 em {
   padding: 20px;
 }
 
-/* ── Globe / Compass ── */
 .pl-globe {
   position: relative;
   width: 120px;
@@ -1752,15 +1736,8 @@ h2 em {
   transform-origin: center center;
 }
 
-.pl-needle-ns {
-  width: 1px; height: 28px;
-  transform: translate(-50%, -50%);
-}
-
-.pl-needle-ew {
-  width: 28px; height: 1px;
-  transform: translate(-50%, -50%);
-}
+.pl-needle-ns { width: 1px; height: 28px; transform: translate(-50%, -50%); }
+.pl-needle-ew { width: 28px; height: 1px; transform: translate(-50%, -50%); }
 
 .pl-dot {
   position: absolute;
@@ -1772,7 +1749,6 @@ h2 em {
   box-shadow: 0 0 8px rgba(200,184,154,0.8);
 }
 
-/* ── Brand name ── */
 .pl-brand {
   display: flex;
   gap: 1px;
@@ -1798,7 +1774,6 @@ h2 em {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Tagline ── */
 .pl-tagline {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
@@ -1809,7 +1784,6 @@ h2 em {
   animation: fadeInUp 0.6s ease 1.8s forwards;
 }
 
-/* ── Progress bar ── */
 .pl-bar-wrap {
   display: flex;
   align-items: center;
@@ -1845,7 +1819,6 @@ h2 em {
   text-align: right;
 }
 
-/* ── Step text ── */
 .pl-step {
   font-family: 'DM Mono', monospace;
   font-size: 0.6rem;
@@ -1857,7 +1830,6 @@ h2 em {
   height: 14px;
 }
 
-/* ── Corner decorations ── */
 .pl-corner {
   position: absolute;
   width: 28px; height: 28px;
@@ -1881,17 +1853,12 @@ h2 em {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Body locked during preload */
-body.loading {
-  overflow: hidden;
-}
+body.loading { overflow: hidden; }
+
 /* ══════════════════════════════════════════════════
    ENHANCEMENT — INPUT ERROR STATE
-   Added for form validation (EVENT 13).
-   Applied via JS when a contact field is left empty.
 ══════════════════════════════════════════════════ */
 @keyframes inputShake {
-  /* Horizontal shake animation to draw attention to invalid fields */
   0%, 100% { transform: translateX(0); }
   20%       { transform: translateX(-6px); }
   40%       { transform: translateX(6px); }
@@ -1899,7 +1866,6 @@ body.loading {
   80%       { transform: translateX(4px); }
 }
 
-/* Red border + shake when a required field is empty on submit */
 .input-error {
   border-color: #e05555 !important;
   box-shadow: 0 0 0 2px rgba(224, 85, 85, 0.25) !important;
@@ -1908,9 +1874,6 @@ body.loading {
 
 /* ══════════════════════════════════════════════════
    ENHANCEMENT — DESTINATION CARD HOVER LIFT
-   Smooth translateY + scale on mouseenter/mouseleave.
-   Transition is slightly slower on leave so it eases
-   back gently instead of snapping.
 ══════════════════════════════════════════════════ */
 .dest-card {
   transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
@@ -1920,7 +1883,6 @@ body.loading {
 
 /* ══════════════════════════════════════════════════
    ENHANCEMENT — SIDEBAR DOT NAV TOOLTIP PULSE
-   Active dot pulses to better indicate current section.
 ══════════════════════════════════════════════════ */
 @keyframes dotPulse {
   0%, 100% { box-shadow: 0 0 6px rgba(200,184,154,0.6); }
@@ -1933,7 +1895,6 @@ body.loading {
 
 /* ══════════════════════════════════════════════════
    ENHANCEMENT — KEYBOARD SHORTCUT HINT BAR
-   Shown on first visit, slides in at bottom of screen.
 ══════════════════════════════════════════════════ */
 #shortcut-hint {
   position: fixed;
